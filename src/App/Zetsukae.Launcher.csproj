@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ZetsukaeLauncher</AssemblyName>
+    <RootNamespace>Zetsukae.Launcher</RootNamespace>
+    <Version>0.5.0</Version>
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <!-- Server URL and public key. Without -p:ServiceFile=... the launcher has no server and shows no games. -->
+    <ServiceFile Condition="'$(ServiceFile)' == ''">..\..\service.example.json</ServiceFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Simple" Version="11.3.23" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Zetsukae.Launcher.Core.csproj" />
+    <AvaloniaResource Include="Assets\**" />
+    <EmbeddedResource Include="$(ServiceFile)" LogicalName="service.json" />
+  </ItemGroup>
+
+  <!-- Don't publish a build that points at a test server. -->
+  <Target Name="RefuseTestService" BeforeTargets="PrepareForPublish" Condition="'$(AllowTestService)' != 'true'">
+    <PropertyGroup>
+      <ServiceText>$([System.IO.File]::ReadAllText('$([System.IO.Path]::GetFullPath('$(ServiceFile)', '$(MSBuildProjectDirectory)'))'))</ServiceText>
+    </PropertyGroup>
+    <Error Condition="!$(ServiceText.Contains('BEGIN PUBLIC KEY')) Or $(ServiceText.Contains('127.0.0.1')) Or $(ServiceText.Contains('localhost'))"
+           Text="This launcher would ship pointing at a test server, or with no public key. Give -p:ServiceFile=service.json with your server's address and key, or -p:AllowTestService=true for a build to try at home." />
+  </Target>
+
+</Project>

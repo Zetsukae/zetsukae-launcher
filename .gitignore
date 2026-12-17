@@ -1,0 +1,12 @@
+bin/
+obj/
+build/
+
+# Server address and key of the real launcher
+service*.json
+!service.example.json
+
+# Secrets
+*.secrets.json
+*.pem
+*.asc

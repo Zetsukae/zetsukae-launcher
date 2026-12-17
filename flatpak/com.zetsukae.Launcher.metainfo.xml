@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.zetsukae.Launcher</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>Zetsukae Launcher</name>
+  <summary>Install my games and keep them up to date</summary>
+  <developer id="com.zetsukae"><name>Zetsukae</name></developer>
+  <description>
+    <p>One app to install my games, keep them up to date and play them. It also says when a new version of itself is out.</p>
+  </description>
+  <launchable type="desktop-id">com.zetsukae.Launcher.desktop</launchable>
+  <url type="homepage">https://zetsukae.com/launcher.html</url>
+  <url type="contact">https://zetsukae.com/launcher.html</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>
