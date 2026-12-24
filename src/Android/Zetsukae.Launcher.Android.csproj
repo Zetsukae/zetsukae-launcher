@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">android-arm64</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>Zetsukae.Launcher.Droid</RootNamespace>
+    <AssemblyName>ZetsukaeLauncherAndroid</AssemblyName>
+    <!-- Same number as the desktop launcher: they share their releases. The code has to rise with it. -->
+    <ApplicationId>com.zetsukae.launcher</ApplicationId>
+    <ApplicationDisplayVersion>0.7.1</ApplicationDisplayVersion>
+    <ApplicationVersion>701</ApplicationVersion>
+    <Version>$(ApplicationDisplayVersion)</Version>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- Server URL and public key, as in ..\App. -->
+    <ServiceFile Condition="'$(ServiceFile)' == ''">..\..\service.example.json</ServiceFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" Version="11.3.23" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mobile\Zetsukae.Launcher.Mobile.csproj" />
+    <EmbeddedResource Include="$(ServiceFile)" LogicalName="service.json" />
+  </ItemGroup>
+
+</Project>

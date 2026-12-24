@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Zetsukae Launcher
+Comment=Install my games and keep them up to date
+Exec=zetsukae-launcher
+Icon=com.zetsukae.Launcher
+Terminal=false
+Categories=Game;
+StartupWMClass=ZetsukaeLauncher

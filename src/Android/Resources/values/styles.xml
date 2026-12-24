@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="ground">#0b0b0e</color>
+  <!-- Avalonia's activity only starts with an AppCompat theme. -->
+  <style name="Launcher" parent="Theme.AppCompat.NoActionBar">
+    <item name="android:windowBackground">@color/ground</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+  </style>
+</resources>
