@@ -29,6 +29,9 @@ public sealed class Game
     // Shown while there is no build yet.
     public string? Soon { get; set; }
 
+    // From then on the server lists the game without "soon", and gives out its build if it is free. Never sent to launchers.
+    public DateTimeOffset? Opens { get; set; }
+
     public string Accent { get; set; } = "#ffffff";
     public string Ink { get; set; } = "#000000";
 
