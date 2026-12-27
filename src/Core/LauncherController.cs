@@ -374,13 +374,24 @@ public sealed class LauncherController
             if (!Free && _license.Token.Length > 0)
                 environment[Ticket.Variable] = _license.Token;
             Ticket.WriteCommand(Installer.GameFolder(InstallFolder));
-            using System.Diagnostics.Process game = GameProcess.Start(InstallFolder, Installed, environment);
+            InstalledBuild playing = Installed;
+            DateTime since = DateTime.Now.AddSeconds(-1);   // Linux rounds start times
+            System.Diagnostics.Process game = GameProcess.Start(InstallFolder, playing, environment);
             (_playing, _counted) = (System.Diagnostics.Stopwatch.StartNew(), TimeSpan.Zero);
             Go(Stage.Running, "Starting...");
             Task ended = game.WaitForExitAsync();
             bool hidden = false;
-            while (await Task.WhenAny(ended, Task.Delay(1000)) != ended)
+            while (true)
             {
+                if (await Task.WhenAny(ended, Task.Delay(1000)) == ended)
+                {
+                    if (GameProcess.Successor(InstallFolder, playing, since) is not { } next)
+                        break;
+                    game.Dispose();
+                    game = next;
+                    ended = game.WaitForExitAsync();
+                    continue;
+                }
                 // Not before, so a crash right at startup can still be seen.
                 if (!hidden && _playing.Elapsed > TimeSpan.FromSeconds(2.5))
                 {
@@ -398,7 +409,9 @@ public sealed class LauncherController
             Heard(Played.Finish(_clock.GetUtcNow()));
             if (hidden && Config.CloseOnStart)
                 ShowRequested?.Invoke();
-            Go(Stage.Idle, game.ExitCode == 0 ? "" : $"The game closed with code {game.ExitCode}.", trouble: game.ExitCode != 0);
+            int code = GameProcess.ExitCode(game);
+            game.Dispose();
+            Go(Stage.Idle, code == 0 ? "" : $"The game closed with code {code}.", trouble: code != 0);
         }
         catch (Exception error) when (error is Win32Exception or IOException or InvalidOperationException or UnauthorizedAccessException)
         {

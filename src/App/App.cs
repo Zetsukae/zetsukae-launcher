@@ -31,58 +31,66 @@ public sealed class App : Application
             var window = new MainWindow(shelf, update);
             if (desktop.Args?.Contains(SelfUpdate.StillOldFlag) == true)
                 update?.SayStillOld();
-            Game? After(string[] given, string flag)
-            {
-                int at = Array.IndexOf(given, flag);
-                return at >= 0 && at + 1 < given.Length ? shelf.Games.FirstOrDefault(game => game.Id == given[at + 1]) : null;
-            }
-            Game? Named(string[] given) => After(given, Shortcuts.PlayFlag);
-            // A game whose licence did not hold: show it, but don't start it again.
-            bool Refused(string[] given)
-            {
-                if (After(given, Ticket.RefusedFlag) is not { } game)
-                    return false;
-                window.Refused(game);
-                return true;
-            }
-            string[] args = desktop.Args ?? Array.Empty<string>();
-            // A second launch forwards its arguments here.
-            Program.Asked += later => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-            {
-                // The installer asks us to close, but not during a download.
-                if (later.Contains(Setup.QuitFlag) && !shelf.Games.Any(game => shelf.Of(game) is { Busy: true }))
-                {
-                    window.Close();
-                    return;
-                }
-                window.ComeForward();
-                if (Refused(later))
-                    return;
-                if (Named(later) is { } game)
-                {
-                    window.Choose(game);
-                    window.PlayIfReady(game);
-                }
-            });
-            if (Named(args) is { } wanted)
-                window.Choose(wanted);
-            window.Opened += async (_, _) =>
-            {
-                // Don't retry right after a failed update.
-                if (update is { Stage: UpdateStage.Quiet })
-                    _ = update.CheckAsync();
-                await shelf.StartAsync();
-                if (Refused(args))
-                    return;
-                if (Named(args) is { } game)
-                {
-                    window.Choose(game);
-                    window.PlayIfReady(game);
-                }
-            };
+            Follow(window, shelf, update, desktop.Args ?? Array.Empty<string>());
             desktop.MainWindow = window;
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    // Does what this launch and later ones ask for: --play and the other flags.
+    public static void Follow(MainWindow window, Shelf shelf, SelfUpdate? update, string[] args)
+    {
+        Game? After(string[] given, string flag)
+        {
+            int at = Array.IndexOf(given, flag);
+            return at >= 0 && at + 1 < given.Length ? shelf.Games.FirstOrDefault(game => game.Id == given[at + 1]) : null;
+        }
+        Game? Named(string[] given) => After(given, Shortcuts.PlayFlag);
+        // A game whose licence did not hold: show it, but don't start it again.
+        bool Refused(string[] given)
+        {
+            if (After(given, Ticket.RefusedFlag) is not { } game)
+                return false;
+            window.Refused(game);
+            return true;
+        }
+        // A second launch forwards its arguments here.
+        Program.Asked += later => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        {
+            // The installer asks us to close, but not during a download.
+            if (later.Contains(Setup.QuitFlag) && !shelf.Games.Any(game => shelf.Of(game) is { Busy: true }))
+            {
+                window.Close();
+                return;
+            }
+            window.ComeForward();
+            if (Refused(later))
+                return;
+            if (Named(later) is { } game)
+            {
+                window.Choose(game);
+                window.PlayIfReady(game);
+            }
+        });
+        if (Named(args) is { } wanted)
+            window.Choose(wanted);
+        window.Opened += async (_, _) =>
+        {
+            // Don't retry right after a failed update.
+            if (update is { Stage: UpdateStage.Quiet })
+                _ = update.CheckAsync();
+            // The window also opens when it comes back from the tray. What this launch asked for is done once.
+            string[] asked = args;
+            args = [];
+            await shelf.StartAsync();
+            if (Refused(asked))
+                return;
+            if (Named(asked) is { } game)
+            {
+                window.Choose(game);
+                window.PlayIfReady(game);
+            }
+        };
     }
 
     // Only real single-file builds update themselves, not dev or test builds or builds without a server.

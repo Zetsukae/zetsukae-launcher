@@ -12,8 +12,8 @@
     <AssemblyName>ZetsukaeLauncherAndroid</AssemblyName>
     <!-- Same number as the desktop launcher: they share their releases. The code has to rise with it. -->
     <ApplicationId>com.zetsukae.launcher</ApplicationId>
-    <ApplicationDisplayVersion>0.7.1</ApplicationDisplayVersion>
-    <ApplicationVersion>701</ApplicationVersion>
+    <ApplicationDisplayVersion>0.7.2</ApplicationDisplayVersion>
+    <ApplicationVersion>702</ApplicationVersion>
     <Version>$(ApplicationDisplayVersion)</Version>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <!-- Server URL and public key, as in ..\App. -->

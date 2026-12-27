@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>ZetsukaeLauncher</AssemblyName>
     <RootNamespace>Zetsukae.Launcher</RootNamespace>
-    <Version>0.7.1</Version>
+    <Version>0.7.2</Version>
     <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     <InvariantGlobalization>true</InvariantGlobalization>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
